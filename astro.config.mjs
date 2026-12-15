@@ -1,4 +1,5 @@
 // @ts-check
+import { loopback } from './scripts/loopback.mjs';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -15,9 +16,14 @@ if (process.env.VERCEL) {
 }
 
 export default defineConfig({
+  server: { host: '127.0.0.1', port: 4346 },
   site: process.env.INTERSITE_SITE_URL || 'https://example.com',
   output: 'static',
   adapter,
-  vite: { plugins: [tailwindcss()] },
-  integrations: [mdx(), sitemap(), clerk()],
+  vite: {
+    plugins: [tailwindcss()],
+    server: { strictPort: true },
+    preview: { strictPort: true },
+  },
+  integrations: [loopback([4346]), mdx(), sitemap(), clerk()],
 });
