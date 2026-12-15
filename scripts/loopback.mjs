@@ -3,7 +3,15 @@ export function loopback(ports) {
   return {
     name: 'loopback-only',
     hooks: {
-      'astro:config:done'({ config: { server, vite } }) {
+      'astro:config:setup'({ command, updateConfig }) {
+        // The Node adapter embeds build-time server defaults in the bundle.
+        if (command !== 'dev' && command !== 'preview') return;
+        // Node preview reads HOST before the Astro config.
+        if (command === 'preview') process.env.HOST = '127.0.0.1';
+        updateConfig({ server: { host: '127.0.0.1', port: ports[0] } });
+      },
+      'astro:config:done'({ command, config: { server, vite } }) {
+        if (command === 'build' || command === 'sync') return;
         if (server.host !== '127.0.0.1' || !ports.includes(server.port)) {
           throw new Error('Use a configured loopback address and port.');
         }

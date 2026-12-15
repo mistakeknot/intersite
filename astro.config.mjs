@@ -16,7 +16,6 @@ if (process.env.VERCEL) {
 }
 
 export default defineConfig({
-  server: { host: '127.0.0.1', port: 4346 },
   site: process.env.INTERSITE_SITE_URL || 'https://example.com',
   output: 'static',
   adapter,

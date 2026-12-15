@@ -23,3 +23,21 @@ test('reject network access and unreviewed ports before Astro starts', () => {
     assert.throws(() => validate(local, { server: strict, preview: unsafe }), /loopback/);
   }
 });
+test('keep built adapter defaults and pin the preview environment', () => {
+  const hooks = loopback([4346]).hooks;
+  const setup = hooks['astro:config:setup'];
+  const original = process.env.HOST;
+  try {
+    process.env.HOST = '0.0.0.0';
+    setup({ command: 'build', updateConfig: assert.fail });
+    hooks['astro:config:done']({ command: 'build', config: {} });
+    assert.equal(process.env.HOST, '0.0.0.0');
+    let selected;
+    setup({ command: 'preview', updateConfig: value => { selected = value; } });
+    assert.deepEqual(selected.server, { host: '127.0.0.1', port: 4346 });
+    assert.equal(process.env.HOST, '127.0.0.1');
+  } finally {
+    if (original === undefined) delete process.env.HOST;
+    else process.env.HOST = original;
+  }
+});
