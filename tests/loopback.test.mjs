@@ -30,7 +30,7 @@ test('keep built adapter defaults and pin the preview environment', () => {
   try {
     process.env.HOST = '0.0.0.0';
     setup({ command: 'build', updateConfig: assert.fail });
-    hooks['astro:config:done']({ command: 'build', config: {} });
+    hooks['astro:config:done']({ config: {} });
     assert.equal(process.env.HOST, '0.0.0.0');
     let selected;
     setup({ command: 'preview', updateConfig: value => { selected = value; } });
