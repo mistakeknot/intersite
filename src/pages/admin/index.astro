@@ -2,10 +2,14 @@
 export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { withAdminAccess } from '../../lib/admin-access';
 
-const projects = await getCollection('projects');
-const experiments = await getCollection('experiments');
-const plugins = await getCollection('plugins');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const collections = await withAdminAccess(Astro, () => Promise.all([
+  getCollection('projects'), getCollection('experiments'), getCollection('plugins'),
+]));
+if (collections instanceof Response) return collections;
+const [projects, experiments, plugins] = collections;
 
 const byState = (items: any[]) => {
   const groups: Record<string, any[]> = {};
