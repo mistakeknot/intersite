@@ -1,6 +1,7 @@
 // @ts-check
 import { loopback } from './scripts/loopback.mjs';
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -16,6 +17,8 @@ if (process.env.VERCEL) {
 }
 
 export default defineConfig({
+  compressHTML: true,
+  markdown: { processor: unified() },
   site: process.env.INTERSITE_SITE_URL || 'https://example.com',
   output: 'static',
   adapter,
